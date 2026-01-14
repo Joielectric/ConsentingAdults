@@ -973,6 +973,17 @@
                 // Convert Airtable records to our format
                 projectsData = data.records.map(record => {
                     const fields = record.fields;
+                    
+                    // Handle tags - could be array or string
+                    let tagsValue = '';
+                    if (fields['Tags']) {
+                        if (Array.isArray(fields['Tags'])) {
+                            tagsValue = fields['Tags'].join(', ');
+                        } else {
+                            tagsValue = fields['Tags'];
+                        }
+                    }
+                    
                     return {
                         'Project Title': fields['Project Title'] || fields['Name'] || fields['Title'] || 'Untitled',
                         'Current Owner': fields['Current Owner'] || fields['Owner'] || 'Unassigned',
@@ -985,7 +996,7 @@
                         'SFX': fields['SFX'] || 'TBD',
                         'Notes': fields['Notes'] || '',
                         'Project Phase': fields['Project Phase'] || fields['Phase'] || fields['Status'] || 'Unknown',
-                        'Tags': fields['Tags'] || ''
+                        'Tags': tagsValue
                     };
                 });
 
@@ -1078,7 +1089,15 @@
                 const phase = project['Project Phase'] || 'Unknown';
                 const phaseClass = `phase-${phase.toLowerCase().replace(/\s+/g, '-')}`;
                 
-                const tags = project['Tags'] ? project['Tags'].split(',').map(tag => tag.trim()).filter(tag => tag) : [];
+                // Handle tags - could be array or string
+                let tags = [];
+                if (project['Tags']) {
+                    if (Array.isArray(project['Tags'])) {
+                        tags = project['Tags'];
+                    } else if (typeof project['Tags'] === 'string') {
+                        tags = project['Tags'].split(',').map(tag => tag.trim()).filter(tag => tag);
+                    }
+                }
                 
                 html += `
                     <div class="project-card">
